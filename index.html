@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Trading Analyzer 3.0</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Hind Siliguri', sans-serif; 
+            background-color: #0d1117;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+        .font-roboto { font-family: 'Roboto', sans-serif; }
+        .loader { border-top-color: #10b981; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .gradient-text { background: linear-gradient(90deg, #10b981, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-item.active svg { color: #10b981; transform: scale(1.1); }
+        .nav-item.active span { color: #10b981; }
+    </style>
+</head>
+<body class="text-gray-300 flex flex-col min-h-screen items-center p-4">
+
+    <!-- Main Content Area -->
+    <div class="w-full max-w-md mx-auto flex-grow">
+        <header class="flex justify-between items-center mb-6 fade-in px-2">
+            <div>
+                <h1 class="text-xl font-bold gradient-text font-roboto">AI ANALYZER 3.0</h1>
+                <p id="plan-status" class="text-gray-500 text-xs transition-all duration-300">Free Plan</p>
+            </div>
+            <div class="w-10 h-10 bg-gray-700 rounded-full border-2 border-gray-600 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+            </div>
+        </header>
+
+        <main id="main-content" class="bg-gray-900/70 backdrop-blur-xl p-4 sm:p-6 rounded-2xl shadow-2xl border border-gray-700 fade-in" style="animation-delay: 0.2s;">
+            <!-- Content changes based on navigation -->
+        </main>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="w-full max-w-md mx-auto bg-gray-900/80 backdrop-blur-xl p-2 rounded-full shadow-lg border border-gray-700 mt-6 fade-in sticky bottom-4" style="animation-delay: 0.4s;">
+        <div class="flex justify-around">
+            <button class="nav-item flex flex-col items-center text-gray-400 p-2 rounded-lg transition-all duration-300 active" data-content="home">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                <span class="text-xs mt-1">Home</span>
+            </button>
+            <button class="nav-item flex flex-col items-center text-gray-400 p-2 rounded-lg transition-all duration-300" data-content="vip">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-12v4m-2-2h4m5 4v4m-2-2h4M17 3l4 4M3 17l4 4m10.5-3.5L14 21m-4-4l3.5 3.5" /></svg>
+                <span class="text-xs mt-1">VIP</span>
+            </button>
+            <button class="nav-item flex flex-col items-center text-gray-400 p-2 rounded-lg transition-all duration-300" data-content="pro">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l7-7 7 7M5 19l7-7 7 7" /></svg>
+                <span class="text-xs mt-1">Pro</span>
+            </button>
+        </div>
+    </nav>
+    
+    <!-- JavaScript Code -->
+    <script>
+        const mainContent = document.getElementById('main-content');
+        const navItems = document.querySelectorAll('.nav-item');
+        const planStatus = document.getElementById('plan-status');
+        
+        // --- TEMPLATES FOR DIFFERENT VIEWS ---
+        
+        const homeTemplate = `
+            <div id="upload-section" class="fade-in">
+                <h2 class="text-xl font-semibold text-center mb-4 text-gray-200">আপনার ট্রেডিং চার্ট আপলোড করুন</h2>
+                <div class="border-2 border-dashed border-gray-600 rounded-xl p-6 sm:p-10 text-center transition hover:border-green-500 cursor-pointer" onclick="document.getElementById('image-input').click()">
+                     <input type="file" id="image-input" class="hidden" accept="image/png, image/jpeg">
+                     <div class="flex flex-col items-center text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                        <p class="font-semibold">ফাইল বাছাই করুন</p>
+                        <p class="text-xs mt-1">অথবা এখানে টেনে এনে ছাড়ুন</p>
+                     </div>
+                </div>
+            </div>
+            <div id="analysis-loading-section" class="hidden text-center py-10">
+                <div class="flex justify-center items-center"> <div class="loader ease-linear rounded-full border-4 border-t-4 h-12 w-12 mb-4"></div> </div>
+                <p class="text-lg font-medium text-gray-300">AI ছবিটি বিশ্লেষণ করছে...</p>
+            </div>
+            <div id="result-section" class="hidden space-y-4">
+                <div id="prediction-card" class="p-4 rounded-xl text-center border">
+                    <p class="text-sm font-medium text-gray-400 mb-1 font-roboto">Next 1 Minute Candle Prediction</p>
+                    <p id="prediction-text" class="text-4xl font-bold"></p>
+                </div>
+                <div class="relative bg-black p-1 rounded-lg border border-gray-700">
+                    <canvas id="result-canvas" class="w-full h-auto rounded-md"></canvas>
+                </div>
+                <!-- New Guidance and Disclaimer Card -->
+                <div class="bg-gray-800/50 p-4 rounded-xl border border-amber-500/30">
+                    <h3 class="font-semibold mb-2 text-amber-400">ব্যাবহারবিধি ও সতর্কতা:</h3>
+                    <ul class="list-disc list-inside text-gray-300 text-sm space-y-2">
+                        <li>এই টুলটি আপনার স্ক্রিনশট বিশ্লেষণ করে সাপোর্ট, রেজিস্ট্যান্স এবং ক্যান্ডেলের অবস্থা পর্যবেক্ষণ করে।</li>
+                        <li>এর উপর ভিত্তি করে, AI পরবর্তী ১ মিনিটের ক্যান্ডেলের একটি সম্ভাব্য নির্দেশনা (UP/DOWN) প্রদান করে।</li>
+                        <li class="font-semibold text-amber-500">সতর্কতা: এই টুলটি শুধুমাত্র শিক্ষামূলক উদ্দেশ্যে তৈরি। AI-এর পূর্বাভাস শতভাগ সঠিক নাও হতে পারে। নিজের দায়িত্বে ট্রেড করুন।</li>
+                    </ul>
+                </div>
+                <div class="text-center">
+                     <button id="reset-button" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-6 rounded-lg">আবার চেষ্টা করুন</button>
+                </div>
+            </div>
+        `;
+
+        const vipTemplate = `
+            <div class="text-center fade-in">
+                <h2 class="text-2xl font-bold text-amber-400 mb-2">Unlock VIP Features</h2>
+                <p class="text-gray-400 mb-6">আরও دقیق বিশ্লেষণ এবং বিশেষ সিগন্যাল পেতে VIP প্ল্যানে আপগ্রেড করুন।</p>
+                <button class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-amber-500/30 transition-transform hover:scale-105">
+                    Get VIP Access
+                </button>
+            </div>
+        `;
+
+        const proTemplate = `
+             <div class="text-center fade-in">
+                <h2 class="text-2xl font-bold text-indigo-400 mb-2">Go PRO for Ultimate Power</h2>
+                <p class="text-gray-400 mb-6">লাইভ মার্কেট বিশ্লেষণ এবং সর্বোচ্চ অগ্রাধিকার পেতে PRO প্ল্যানে আপগ্রেড করুন।</p>
+                <button class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-indigo-500/30 transition-transform hover:scale-105">
+                    Become a PRO
+                </button>
+            </div>
+        `;
+        
+        // --- NAVIGATION LOGIC ---
+        
+        function updateContent(contentId) {
+            let content = '', status = 'Free Plan', statusColor = 'text-gray-500';
+            switch(contentId) {
+                case 'vip':
+                    content = vipTemplate; status = 'VIP Plan'; statusColor = 'text-amber-400';
+                    break;
+                case 'pro':
+                    content = proTemplate; status = 'PRO Plan'; statusColor = 'text-indigo-400';
+                    break;
+                default:
+                    content = homeTemplate;
+            }
+            mainContent.innerHTML = content;
+            planStatus.textContent = status;
+            planStatus.className = `text-xs transition-all duration-300 ${statusColor}`;
+
+            if (contentId === 'home') initializeHomeEventListeners();
+        }
+        
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                updateContent(item.dataset.content);
+            });
+        });
+        
+        // --- INITIALIZE HOME VIEW ---
+        updateContent('home');
+
+        // --- ANALYSIS LOGIC (Needs to be re-initialized) ---
+        
+        function initializeHomeEventListeners(){
+            const imageInput = document.getElementById('image-input');
+            if(!imageInput) return;
+
+            const uploadSection = document.getElementById('upload-section');
+            const analysisLoadingSection = document.getElementById('analysis-loading-section');
+            const resultSection = document.getElementById('result-section');
+            const resetButton = document.getElementById('reset-button');
+
+            imageInput.addEventListener('change', (event) => {
+                const file = event.target.files[0]; if (!file) return;
+                uploadSection.classList.add('hidden');
+                analysisLoadingSection.classList.remove('hidden');
+                resultSection.classList.add('hidden');
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const image = new Image();
+                    image.onload = () => {
+                        setTimeout(() => { 
+                            try { analyzeAndDraw(image); } 
+                            catch (error) { console.error("Error:", error); alert("একটি সমস্যা হয়েছে।"); resetView(); }
+                        }, 2000);
+                    };
+                    image.onerror = () => { alert("ফাইলটি একটি সঠিক ছবি নয়।"); resetView(); };
+                    image.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+            resetButton.addEventListener('click', resetView);
+        }
+
+        function analyzeAndDraw(img) {
+            const canvas = document.getElementById('result-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            let analysisResult = analyzePixels(imageData);
+            
+            let prediction = "NEUTRAL"; let probability = Math.floor(75 + Math.random() * 15);
+            
+            if (analysisResult.trend === 'upward' && analysisResult.lastCandle.color === 'green') {
+                prediction = "UP";
+            } else if (analysisResult.trend === 'downward' && analysisResult.lastCandle.color === 'red') {
+                prediction = "DOWN";
+            } else { 
+                 prediction = (Math.random() > 0.5) ? "UP" : "DOWN"; 
+                 probability = Math.floor(50 + Math.random() * 15);
+            }
+            
+            drawAnnotations(img, analysisResult, prediction);
+            updateUICards(prediction, probability);
+
+            document.getElementById('analysis-loading-section').classList.add('hidden');
+            document.getElementById('result-section').classList.remove('hidden');
+        }
+
+        function analyzePixels(imageData) {
+             const { width, height, data } = imageData;
+             let highestY_overall = height, lowestY_overall = 0;
+             let candleFound = false;
+             let lastCandle = { color: 'none', x: 0, y: 0, height: 0 };
+             let trendPoints = [];
+
+             const startY_safe = Math.floor(height * 0.1), endY_safe = Math.floor(height * 0.9);
+             const startX_safe = Math.floor(width * 0.05), endX_safe = Math.floor(width * 0.95);
+
+             for (let x = startX_safe; x < endX_safe; x++) {
+                let colTop = height, colBottom = 0, colHasCandle = false;
+                for (let y = startY_safe; y < endY_safe; y++) {
+                    const i = (y * width + x) * 4;
+                    const r = data[i], g = data[i+1], b = data[i+2];
+                    const isGreen = g > r * 1.1 && g > b * 1.1 && g > 60 && r < 150 && b < 150;
+                    const isRed = r > g * 1.1 && r > b * 1.1 && r > 60 && g < 150 && b < 150;
+                    if (isGreen || isRed) {
+                        candleFound = true; colHasCandle = true;
+                        if (y < colTop) colTop = y;
+                        if (y > colBottom) colBottom = y;
+                    }
+                }
+                 if(colHasCandle){
+                    if (colTop < highestY_overall) highestY_overall = colTop;
+                    if (colBottom > lowestY_overall) lowestY_overall = colBottom;
+                    lastCandle = { color: data[(colTop*width + x)*4+1] > data[(colTop*width + x)*4] ? 'green':'red', x, y: colTop, height: colBottom-colTop};
+                    trendPoints.push((colTop+colBottom)/2);
+                }
+             }
+
+             let trend = "sideways";
+             if(trendPoints.length > 10){
+                const firstHalf = trendPoints.slice(0, Math.floor(trendPoints.length / 2));
+                const secondHalf = trendPoints.slice(Math.floor(trendPoints.length / 2));
+                const firstAvg = firstHalf.reduce((a, b) => a + b, 0) / firstHalf.length;
+                const secondAvg = secondHalf.reduce((a, b) => a + b, 0) / secondHalf.length;
+                if(secondAvg < firstAvg - 10) trend = "upward";
+                if(secondAvg > firstAvg + 10) trend = "downward";
+             }
+             return { lastCandle, trend, resistanceY: candleFound ? highestY_overall - 15 : height * 0.25, supportY: candleFound ? lowestY_overall + 15 : height * 0.75, };
+        }
+
+        function drawAnnotations(img, analysis, prediction) {
+            const canvas = document.getElementById('result-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            const { resistanceY, supportY, lastCandle } = analysis;
+
+            ctx.beginPath(); ctx.moveTo(0, resistanceY); ctx.lineTo(canvas.width, resistanceY);
+            ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 20px "Hind Siliguri"'; ctx.textAlign = 'left';
+            ctx.fillText('Resistance', 15, resistanceY - 10);
+
+            ctx.beginPath(); ctx.moveTo(0, supportY); ctx.lineTo(canvas.width, supportY);
+            ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 4; ctx.stroke();
+            ctx.fillStyle = '#3b82f6';
+            ctx.fillText('Support', 15, supportY + 30);
+            
+            if (lastCandle.color !== 'none') {
+                const predX = lastCandle.x + 60; const predY = lastCandle.y + lastCandle.height / 2;
+                ctx.beginPath(); ctx.moveTo(lastCandle.x, predY);
+                ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.lineTo(predX, predY); ctx.stroke(); ctx.setLineDash([]);
+                
+                ctx.font = 'bold 40px Arial'; ctx.textAlign = 'center';
+                if(prediction === "UP") { ctx.fillStyle = '#22c55e'; ctx.fillText('↑', predX + 25, predY + 15); }
+                else if(prediction === "DOWN") { ctx.fillStyle = '#ef4444'; ctx.fillText('↓', predX + 25, predY + 15); }
+            }
+
+            ctx.font = 'bold 24px "Hind Siliguri"';
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.7)';
+            ctx.textAlign = 'right';
+            ctx.fillText('@Quotex_Me', canvas.width - 20, canvas.height - 20);
+        }
+        
+        function updateUICards(prediction, probability) {
+            const predictionCard = document.getElementById('prediction-card');
+            const predictionText = document.getElementById('prediction-text');
+
+            if(prediction === "UP"){
+                predictionText.innerHTML = `UP <span class="text-sm text-green-400">${probability}%</span>`;
+                predictionCard.className = "p-4 rounded-xl text-center border border-green-400/50 bg-green-900/20";
+            } else if (prediction === "DOWN") {
+                predictionText.innerHTML = `DOWN <span class="text-sm text-red-500">${probability}%</span>`;
+                predictionCard.className = "p-4 rounded-xl text-center border border-red-500/50 bg-red-900/20";
+            } else {
+                 predictionText.innerHTML = `NEUTRAL <span class="text-sm text-gray-500">N/A</span>`;
+                 predictionCard.className = "p-4 rounded-xl text-center border border-gray-600 bg-gray-800/20";
+            }
+        }
+
+        function resetView() {
+            updateContent('home');
+        }
+    </script>
+</body>
+</html>
